@@ -1,0 +1,150 @@
+=============================================
+Tecnicas de Prompting Basicas
+
+- Zero-shot learning. en esta tecnica se inscluyen las instrucciones a realizar, pero se excluyen ejemplos llamdos  verbatim complitions, estos promps son utiles cuando se quiere una respuesta general o cuando la tarea no requiere de una guia muy especifica
+	ejemplo:
+		Instructions: WHat is the intent of this request related to a smart home system?
+		If you don't jnowe the intetnt, don't guess; instead respond with "Unknown".
+		Choices:TurnOnDevice,TurnOffDevice,AdjustSetting,SetTimer,Unknown.
+		User Input:Set a timer to turn off the TB in 30 minutes
+		Intent:
+		
+		//Assistant responde con:SetTimer
+
+- few-shot Learning. en esta tecnica se incluyen algunos ejemplos verbatim completions para ayudar en la generacion de la respuesta. regularmente se incluyen de 1 a 5 ejemplos, los cuales demuestran la estructura, estilo o tipo de respuesta deseada.(provoca mayor consumo de tokens, pero ayuda a reducir ambiguedad y alinear los resultados a la salida deseada)
+	ejemplo:
+		User Input: Check if any windows are open
+		Intent: Error Unknown
+		
+		User Input: Set a timer to turn off the Tv in 30 minutes
+		Intent: Execute SetTimer
+
+- Personas. esta es una tecnica usada para guiar al modelo para adoptar un punto de vista, tono o expertise cuando se genera una respuesta.
+el uso de esta tecnica permite enfocar mejor las respuestas para la audiencia o contexto de la tarea, util al querer simular una profesion o reflejar un tono de voz
+	ejemplo:
+	I need you to act as an expert in AI-related concepts, with additional expertise in early chilhood education and pedagogy. Explain the concept of an LLM in a sumple and endgaging way, suitable for kindergarden-level understanding.
+
+- Chain of Thought Prompting. usado por modelos como deepseak o modelo o3 de openAI.
+	con este enfoque, tú isntruyes al modelo para llevar a cabo una tarea paso a paso, presentando los resultados en la salida, lo que permite conocer si existe algun problema a lo largo del razonamiento, permitiendo enfocarte mejor en uno de los pasos.
+	ejemplo:
+	How many r's are there in the world "striwberry"?
+	Instructions: Explain your reasoning step by step before providing the answer.
+	//hay hacer eso, motivamos al modelo a que razone un poco mas
+
+	//tambien puedo darle el paso a paso directamente que el modelo debe seguir para llegar a auna conclusion.Ejemplo:
+	Instructions: how many r's are there in the world "strawberry"?
+	
+	first, split the string into multiple lines, placing an index number before each letter.
+	next, remove all the lines that do not contains the letter "r".
+	Finally, count the remaining lines. the total number of lines is the number of r's in the world
+
+=======================================================
+Componentes de datos en Langflow
+
+-LOS COMPONENTES DE LA CATEGORIA "data": nos pertmiten de alguna forma, obtener informacion de un  recurso externo para consumir datos, desde por ejemplo alguna API que tengamos disponible de un sistema,etc
+
+-el componte "Leer archivo" tambien se pueden usar a parte de archivos normales, txt,docs,etc. archivos comprimidos como zip y al ejecutarlo puede mostrar los archivos que contiene ,la ruta y en formato texto el contenido de cada archivo
+
+-el componente "Webhook", nos permite conectarnos a uno de los componentes utilizando el endpoint que da el langflow, podriamos conectarnos desde una aplicaicon externa, desde un servicio externo o una pagina web externa e iniciar la ejecucion de un workflow para empezar a procesar la informacion a partir por ejemplo, de cierta informacion que fuera recibida desde una tabla en un servidor externo por ejemplo, y esto iniciaría un procesamiento de un flujo que previamente hayamos creado.
+
+
+-LOS COMPONENTES DE LA CATEGORIA "Processing o Proceso": nos permiten procesar un proceso de un componente y transformar datos dentro de un flujo.
+
+-loop. es para iterar sobre una coleccion o lista de elementos o objetos
+-dividir texto o Split Text. nos permite dividir un texto muy grande en pequeñas piezas para poder realizar una busqueda posterior. los chunks o fragmentos son los pedazos de codigo cortados cada cierta cantidad de caracteres
+
+-HELPER COMPONENTS
+listen. componente para escuchar una notificacion
+if else. para comparar 2 textos, si los 2 coinciden o no o otro tipo de operacion como contains,etc.
+loop o blucle. "Elemento" obtinee un valor de los datos ingresados, "infinito" para iterrar a travez del conjunto de datos y "terminado" junto con el infinito 
+notificar. para notirifacr a algun componente
+Salida Estructurada. nos permite transformar una respuesta de ia en formato de datos estructurado ideal para extraer inf especifica o crear un output estructurado
+
+===============================================================================
+Categoria "Herramientas / Tools" (actualmente dice "Servicio de suministro o paquetes")
+
+	-ArXiv. realizar busquedas en internet
+	-Calculator. para realizar operaciones matematicas si no queremos usar la IA
+	-Interprete de python. ejecutar codigo python y exportar librerias de python
+	-Google Serper API. para investigaciones  (es paga, significa que hay que ingresar a serper.dev) para obtner el api
+	-Tavily Search. motor de busqueda optimizado para LLM y RAG para obtner la inforamcion mas importante del texto, en lugar de obtener todo el texto, evitar gastar tokens en texto irrelevnate
+	-Firecraw. es un estractor de info de un sitio web, es decir si damos un url nos devuelve el texto que nos interesa
+
+
+============================
+Agentes
+
+Input user -> LLM -> Tools (web explorer,api,observation,searchAPI) -> IA Agent Output
+
+-la ventaja es que es capaz de determinar que herramientas utilizar para resolver la intencion del usuario
+
+============================
+Patrones Agenticos
+
+-patron Secuencial. un agente consulta a un siguiente agente, para llevar a cabo una siguiente tarea y asi sucesivamente hasata llegar a la respuesta final
+
+-patron Router Agent (one by one).
+
+
+-Patron Parallel (one to many).  un agente puede ejecutar varias tareas a la vez, o ejecutar varios agentes a la vez
+
+-Patron Circular FLow.
+
+-Patron Dynamic (all to all).
+
+
+
+============================
+Flujos del patron multi-agentes jerarquicos
+
+manager Agent/LLM (administrador) -> Agente 1
+								  -> Agente 2
+								  -> Agente 3
+
+-el admin determina que agente usar para hacer determinada tarea
+
+-Lo correcto es definir instrucciones bien claras de como deben trabajar los agentes
+
+============================
+-Gutenberg es un sistema que basicamente nos permite arrastrar o crear diferentes bloque de una publicacion en una pagina web de wordpress, se puede usar un Modelo IA para generar contenido para wordpress porque es capaz de realizar el codigo con las etiquetas necesarias para que funcione en wordpress
+
+-Google Serper API.analizar una busqueda de resultados en Google
+-FireCrawlAPI. nos permite extraer el texto de un sitio web en formato Markdown
+-Los modelos tts son los de voz
+-para protegerte contra iteraciones redundantes cuando el modelo IA no puede resolver correctamente una intencion del usuario, procesa una cantidad de veces la solicitud para evitar que se acaben los creditos esto de manera automatica 
+-el modelo que use herramientas mas complejas puede ser recomendado que use un modelo mas potente para evitar problemas
+
+============================
+RAG en Langflow
+-Split Text. permite dividir un texto muy grande en pequeñas piezas de texto, de tal forma que no tengamos tanta informacion en un solo registro, esto para poder cuardar pequeñas cantidad de informacion para que cuando se consulte usando un modelo de IA. unicamente se pase el conteto mas relevante referente a la consulta que el usuario haga y se tenga un resultado o respuesta mas especializada o mejor
+
+-el siguiente paso es la vectorizacion o embeddings de la info y su almacenamiento, que es una base de datos vectorial, esto porque se hace una busqueda semantica no literal
+-en langflow se usa el "text" del componente split anterior.
+Se usa "Componente DataFrame Operations" actualmente "opeciaones con datos" para obtener la columna con los datos que necesitamos.
+-luego en mi caso uso el componente pinecone, para pruebas y se le conecta un modelo de embedings mediante su conector y automaticamente es el componente quien primero crea los vectores y luego lo guarda en la base de datos vectorial
+
+-al momento de consultar inforamcion tambien hay que hacer embeddings y vectorizar
+-al obtener info del la db vectoria, se debe pasar por un analizador y luego pasar a un "promp/plantilla de indicaciones" (esto para formatera la pregunta al modelo IA en 2 formas, primero lo que se ha devuelto de la db va a ser el contexto de la inforamcion para que el modelo IA sepa de que se trata esa informacion sobre la cual tiene que crear una respuesta optimizada para el usuario en base a su pregunta y a continuacion tiene que saber el modelo IA cual es la pregunta que tiene que responder en base a la inforamcion contextual, por eso se usa el promp)
+
+
+
+
+
+
+
+
+
+
+
+
+
+links https://docs.langflow.org/
+		https://docs.langflow.org/concepts-components
+
+
+
+
+
+
+
+
